@@ -1,0 +1,6 @@
+# Keep Unix line endings so the project builds the same on Linux and Windows.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.woff2 binary

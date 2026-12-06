@@ -1,0 +1,21 @@
+[package]
+name = "symbiose"
+version = "0.1.0"
+description = "Symbiose, a script executor frontend for Sober on Linux"
+edition = "2021"
+rust-version = "1.77"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-http = "2"
+tauri-plugin-notification = "2"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

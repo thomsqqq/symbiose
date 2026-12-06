@@ -1,0 +1,389 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/*
+  Design system, taken from the references in "ui exec":
+  near-black neutral ramp, floating panels separated by hairlines,
+  off-white text in three roles, one accent. No glows.
+
+  Scales (keep to these):
+    radius   12 panels and popovers / 8 controls and rows / 6 nested items / 4 checkboxes
+    text     13 and 12 (14 for the wordmark only)
+    heights  28 and 32 for controls, 32 and 56 for rows
+    icons    14 (12 for chevrons and close)
+*/
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-ground: #08080a; /* window body, behind panels */
+  --color-bar: #0c0c0e; /* title bar */
+  --color-panel: #0e0e11; /* explorer, editor, console */
+  --color-raised: #17171b; /* inputs, active rows, hover */
+  --color-raised-2: #212126; /* active segment, tiles */
+  --color-pop: #111114; /* popovers and menus */
+  --color-tint: #ffffff; /* overlay colour for faint hovers; black in light themes */
+
+  --color-line: rgb(255 255 255 / 0.06);
+  --color-line-strong: rgb(255 255 255 / 0.1);
+
+  --color-fg: #ededef;
+  --color-fg-2: #a4a4ad;
+  --color-fg-3: #74747e;
+
+  --color-accent: #4c8dff;
+  --color-ok: #45b97c;
+  --color-warn: #d6a243;
+  --color-err: #e5595e;
+  --color-info: #7fb0ff;
+
+  --shadow-pop: 0 16px 48px rgb(0 0 0 / 0.55);
+  --shadow-seg: inset 0 1px 0 rgb(255 255 255 / 0.06);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-ground);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-feature-settings: "cv11", "ss03", "calt";
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+button {
+  cursor: default;
+}
+
+input,
+.selectable {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* In the base layer so that utilities such as outline-none can override it. */
+@layer base {
+  :focus-visible {
+    outline: 1.5px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+    outline-offset: 1px;
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+}
+
+/* Thin scrollbars; these pseudo-elements work in WebKitGTK and WebView2 alike. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-tint) 9%, transparent);
+  border-radius: 5px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-tint) 18%, transparent);
+  background-clip: content-box;
+  border: 3px solid transparent;
+}
+
+/* Popovers and menus scale in from their trigger (Base UI sets --transform-origin). */
+.pop {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+.pop[data-starting-style],
+.pop[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+.pop[data-ending-style] {
+  transition-duration: 110ms;
+}
+
+/* Dialogs stay centred and fade with a small scale. */
+.dialog {
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+.dialog[data-starting-style],
+.dialog[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+.backdrop {
+  transition: opacity 180ms var(--ease-out);
+}
+.backdrop[data-starting-style],
+.backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.press {
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    transform 140ms var(--ease-out);
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop[data-starting-style],
+  .pop[data-ending-style],
+  .dialog[data-starting-style],
+  .dialog[data-ending-style] {
+    transform: none;
+  }
+  .press:active {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- themes
+   The default theme is the @theme block above. Other themes only override
+   tokens, so every component follows without knowing which theme is on. */
+:root {
+  --syn-keyword: #6ea3f7;
+  --syn-builtin: #9cc4ff;
+  --syn-function: #c9dcff;
+  --syn-string: #c3cad6;
+  --syn-number: #d6a243;
+  --syn-comment: #62626c;
+  --syn-gutter: #55555e;
+  color-scheme: dark;
+}
+
+:root[data-theme="purple"] {
+  --color-ground: #09070f;
+  --color-bar: #0d0a15;
+  --color-panel: #110e1a;
+  --color-raised: #1a1626;
+  --color-raised-2: #262036;
+  --color-pop: #14111e;
+  --color-line: rgb(214 200 255 / 0.07);
+  --color-line-strong: rgb(214 200 255 / 0.12);
+  --color-fg: #eeecf4;
+  --color-fg-2: #aaa5ba;
+  --color-fg-3: #7b758e;
+  --color-accent: #9a7bff;
+  --color-info: #b7a3ff;
+  --syn-keyword: #a78bfa;
+  --syn-builtin: #cbbcff;
+  --syn-function: #e2d9ff;
+  --syn-string: #cdc7dc;
+  --syn-comment: #675f7a;
+  --syn-gutter: #5b546d;
+}
+
+:root[data-theme="midnight"] {
+  --color-ground: #060914;
+  --color-bar: #090d1a;
+  --color-panel: #0c1120;
+  --color-raised: #141b2e;
+  --color-raised-2: #1d2740;
+  --color-pop: #0f1526;
+  --color-line: rgb(170 190 255 / 0.07);
+  --color-line-strong: rgb(170 190 255 / 0.13);
+  --color-fg: #e9edf7;
+  --color-fg-2: #9fa9c2;
+  --color-fg-3: #6f7a96;
+  --color-accent: #5b8cff;
+  --color-info: #8fb0ff;
+  --syn-keyword: #7aa2ff;
+  --syn-builtin: #a9c4ff;
+  --syn-function: #d3e0ff;
+  --syn-string: #c2cbe0;
+  --syn-comment: #5a6582;
+  --syn-gutter: #4d5774;
+}
+
+:root[data-theme="emerald"] {
+  --color-ground: #060b09;
+  --color-bar: #090f0c;
+  --color-panel: #0c1310;
+  --color-raised: #131d18;
+  --color-raised-2: #1c2a23;
+  --color-pop: #0f1713;
+  --color-line: rgb(190 255 220 / 0.06);
+  --color-line-strong: rgb(190 255 220 / 0.11);
+  --color-fg: #e9f2ed;
+  --color-fg-2: #9fb3a8;
+  --color-fg-3: #6d8177;
+  --color-accent: #2fb87c;
+  --color-info: #6fd9a8;
+  --syn-keyword: #4fd39a;
+  --syn-builtin: #9be8c5;
+  --syn-function: #d0f5e3;
+  --syn-string: #c5d6cc;
+  --syn-comment: #56695f;
+  --syn-gutter: #4b5c53;
+}
+
+:root[data-theme="rose"] {
+  --color-ground: #0d0709;
+  --color-bar: #120a0d;
+  --color-panel: #160d10;
+  --color-raised: #211419;
+  --color-raised-2: #2e1c23;
+  --color-pop: #1a0f13;
+  --color-line: rgb(255 200 215 / 0.07);
+  --color-line-strong: rgb(255 200 215 / 0.12);
+  --color-fg: #f5ecef;
+  --color-fg-2: #bca6ad;
+  --color-fg-3: #8d747c;
+  --color-accent: #e8557f;
+  --color-info: #ff9ab6;
+  --syn-keyword: #f37fa0;
+  --syn-builtin: #ffb3c7;
+  --syn-function: #ffd9e3;
+  --syn-string: #dccdd2;
+  --syn-comment: #725a62;
+  --syn-gutter: #63505a;
+}
+
+:root[data-theme="amber"] {
+  --color-ground: #0b0906;
+  --color-bar: #100d08;
+  --color-panel: #14100a;
+  --color-raised: #1e1810;
+  --color-raised-2: #2a2217;
+  --color-pop: #18130c;
+  --color-line: rgb(255 225 170 / 0.07);
+  --color-line-strong: rgb(255 225 170 / 0.12);
+  --color-fg: #f4eee3;
+  --color-fg-2: #b8ad99;
+  --color-fg-3: #887d6a;
+  --color-accent: #d9902a;
+  --color-info: #f2c170;
+  --syn-keyword: #eab257;
+  --syn-builtin: #f6d08f;
+  --syn-function: #fbe6bf;
+  --syn-string: #d8cfbf;
+  --syn-number: #e58a6b;
+  --syn-comment: #6e6452;
+  --syn-gutter: #5f5646;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ground: #f1f1f4;
+  --color-bar: #f8f8fa;
+  --color-panel: #ffffff;
+  --color-raised: #f0f0f3;
+  --color-raised-2: #e3e3e8;
+  --color-pop: #ffffff;
+  --color-tint: #000000;
+  --color-line: rgb(0 0 0 / 0.08);
+  --color-line-strong: rgb(0 0 0 / 0.14);
+  --color-fg: #18181b;
+  --color-fg-2: #52525b;
+  --color-fg-3: #71717a;
+  --color-accent: #2f6fed;
+  --color-ok: #1f9d5b;
+  --color-warn: #a86a12;
+  --color-err: #d6373c;
+  --color-info: #2563eb;
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.14);
+  --shadow-seg: none;
+  --syn-keyword: #2f6fed;
+  --syn-builtin: #1d4ed8;
+  --syn-function: #6d28d9;
+  --syn-string: #0e7490;
+  --syn-number: #b45309;
+  --syn-comment: #9a9aa3;
+  --syn-gutter: #a1a1aa;
+}
+
+/* Glass: translucent panels over a backdrop painted by the app itself. */
+:root[data-theme="glass"] {
+  --color-ground: #0a0d13;
+  --color-bar: rgb(255 255 255 / 0.03);
+  --color-panel: rgb(255 255 255 / 0.06);
+  --color-raised: rgb(255 255 255 / 0.07);
+  --color-raised-2: rgb(255 255 255 / 0.13);
+  --color-pop: rgb(24 28 36 / 0.94);
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-fg: #f1f3f6;
+  --color-fg-2: #b4bac6;
+  --color-fg-3: #868d9b;
+  --syn-comment: #7a8292;
+  --syn-gutter: #6b7281;
+}
+
+:root[data-theme="glass"] body {
+  background:
+    radial-gradient(900px 520px at 12% -10%, rgb(64 108 178 / 0.72), transparent 64%),
+    radial-gradient(760px 520px at 96% 108%, rgb(40 128 140 / 0.58), transparent 62%),
+    radial-gradient(520px 360px at 70% 30%, rgb(104 88 172 / 0.34), transparent 66%),
+    var(--color-ground);
+}
+
+/* Optional: a picture of the user's own behind the panels. */
+:root[data-theme="glass"][data-glass-image="on"] body {
+  background: var(--color-ground);
+}
+:root[data-theme="glass"][data-glass-image="on"] body::before {
+  content: "";
+  position: fixed;
+  inset: -48px;
+  z-index: -2;
+  background: var(--glass-image) center / cover no-repeat;
+  filter: blur(var(--glass-image-blur, 12px));
+}
+:root[data-theme="glass"][data-glass-image="on"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(8 10 14 / var(--glass-image-dim, 0.45));
+}
+:root[data-theme="glass"][data-glass-image="on"] body {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Optional: let the desktop show through. Needs a compositing window manager. */
+:root[data-theme="glass"][data-glass-see="on"] {
+  background: transparent;
+}
+:root[data-theme="glass"][data-glass-see="on"] body {
+  background: rgb(10 13 19 / 0.62);
+}
+
+/* Optional and off by default: blurring is the costliest effect in the app. */
+:root[data-theme="glass"][data-glass-blur="on"] {
+  --color-pop: rgb(24 28 36 / 0.82);
+}
+:root[data-theme="glass"][data-glass-blur="on"] .bg-panel,
+:root[data-theme="glass"][data-glass-blur="on"] .bg-pop,
+:root[data-theme="glass"][data-glass-blur="on"] .bg-bar {
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+}
